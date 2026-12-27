@@ -1,8 +1,22 @@
-import psycopg2
-def ulanish():
-    try:
-        conn = psycopg2.connect(dbname="postgres", user="postgres", password="123456", host="127.0.0.1", port="5432")
+# import os
+# import psycopg2
+from dotenv import load_dotenv
+#
+load_dotenv()
+#
+# def ulanish():
+#     return psycopg2.connect(
+#         dbname=os.getenv("DB_NAME"),
+#         user=os.getenv("DB_USER"),
+#         password=os.getenv("DB_PASSWORD"),
+#         host=os.getenv("DB_HOST"),
+#         port=os.getenv("DB_PORT")
+#     )
+#
+#
+# def talabamar_select():
+#     ...
+import os
 
 
-def talabamar_select():
-    ...
+print(os.getenv("HELLO"))
