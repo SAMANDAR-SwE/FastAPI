@@ -1,22 +1,41 @@
-# import os
-# import psycopg2
-from dotenv import load_dotenv
-#
-load_dotenv()
-#
-# def ulanish():
-#     return psycopg2.connect(
-#         dbname=os.getenv("DB_NAME"),
-#         user=os.getenv("DB_USER"),
-#         password=os.getenv("DB_PASSWORD"),
-#         host=os.getenv("DB_HOST"),
-#         port=os.getenv("DB_PORT")
-#     )
-#
-#
-# def talabamar_select():
-#     ...
 import os
+import psycopg2
+from dotenv import load_dotenv
+from psycopg2.extras import RealDictCursor
 
 
-print(os.getenv("HELLO"))
+load_dotenv()
+
+def ulanish():
+    return psycopg2.connect(
+        dbname=os.getenv("DB_NAME"),
+        user=os.getenv("DB_USER"),
+        password=os.getenv("DB_PASSWORD"),
+        host=os.getenv("DB_HOST"),
+        port=os.getenv("DB_PORT")
+    )
+
+
+def talabalar_select():
+    conn = ulanish()
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+                SELECT
+                    t.ism       AS talaba,
+                    f.nomi      AS fan,
+                    g.nomi      AS guruh,
+                    fa.nomi     AS fakultet,
+                    b.ball      AS baho
+                FROM baho b
+                JOIN talaba    t  ON b.talaba_id   = t.id
+                JOIN fan       f  ON b.fan_id      = f.id
+                JOIN guruh     g  ON t.guruh_id    = g.id
+                JOIN fakultet  fa ON g.fakultet_id = fa.id
+                ORDER BY b.id;
+            """)
+            return cur.fetchall()
+    finally:
+        conn.close()
+
+print(talabalar_select())
