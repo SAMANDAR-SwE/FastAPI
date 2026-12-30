@@ -1,6 +1,6 @@
-from database import talabalar_select, talabalar_fan_id, talabalar_id
+from database import *
 from fastapi import FastAPI, HTTPException
-
+from schemas import TalabaCreate
 app = FastAPI()
 
 @app.get("/talabalar")
@@ -14,3 +14,13 @@ def get_talaba_id(talaba_id: int):
     if not talaba or not data:
         raise HTTPException(status_code=404, detail="Talaba topilmadi")
     return {"ism": data, "fanlar": talaba}
+
+@app.post("/talaba", status_code=201)
+def create_talaba(talaba: TalabaCreate):
+    yangi_id = talaba_insert(
+        talaba.ism,
+        talaba.yosh,
+        talaba.shahar,
+        talaba.guruh_id
+    )
+    return {"id": yangi_id, "xabar": "Talaba muvaffaqiyatli qo'shildi"}

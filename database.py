@@ -68,13 +68,16 @@ def talabalar_id(talaba_id: int):
         conn.close()
 
 
-
-"""
-SELECT *                   
-    FROM talaba t 
-        JOIN baho b ON b.talaba_id = t.id 
-        JOIN fan f ON b.fan_id = f.id 
-        WHERE t.id = 1;      
-"""
-
-
+def talaba_insert(ism,yosh,shahar,guruh_id):
+    conn = ulanish()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("INSERT INTO "
+                        "talaba (ism, yosh,shahar, guruh_id) "
+                        "VALUES(%s,%s,%s,%s) RETURNING id;",
+                        (ism,yosh,shahar,guruh_id))
+            yangi_id = cur.fetchone()[0]
+            conn.commit()
+            return yangi_id
+    finally:
+        conn.close()
