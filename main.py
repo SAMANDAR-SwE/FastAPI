@@ -34,3 +34,15 @@ def get_fakultet_filte(faklutet: str | None = None):
 @app.get("/ball")
 def get_ball_filter(ball : int | None = None , shart : str | None = None):
     return baho_filter(ball=ball, shart= shart)
+
+
+
+@app.post("/talaba", status_code=201)
+def create_talaba(talaba: TalabaCreate):
+    yangi_id = talaba_insert(
+        talaba.ism,
+        talaba.yosh,
+        talaba.shahar,
+        talaba.guruh_id
+    )
+    return {"id": yangi_id, "xabar": "Talaba muvaffaqiyatli qo'shildi"}
