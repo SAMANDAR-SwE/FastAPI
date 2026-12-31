@@ -22,15 +22,10 @@ def talabalar_select():
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute("""
                 SELECT
-                    f.nomi      AS fan,
-                    g.nomi      AS guruh,
-                    b.ball      AS baho
-                FROM baho b
-                JOIN talaba    t  ON b.talaba_id   = t.id
-                JOIN fan       f  ON b.fan_id      = f.id
-                JOIN guruh     g  ON t.guruh_id    = g.id
-                JOIN fakultet  fa ON g.fakultet_id = fa.id
-                ORDER BY b.id ;
+                    t.ism,
+                    g.nomi AS guruh
+                FROM talaba t 
+                JOIN guruh g ON t.guruh_id = g.id;
             """)
             return cur.fetchall()
     finally:
