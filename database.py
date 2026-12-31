@@ -1,4 +1,6 @@
 import os
+from getopt import short_has_arg
+
 import psycopg2
 from dotenv import load_dotenv
 from psycopg2.extras import RealDictCursor
@@ -74,5 +76,35 @@ def talaba_insert(ism,yosh,shahar,guruh_id):
             yangi_id = cur.fetchone()[0]
             conn.commit()
             return yangi_id
+    finally:
+        conn.close()
+
+
+def talaba_filter(talaba: str | None = None, guruh: str | None = None):
+    conn = ulanish()
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            sql = """
+                SELECT 
+                    t.ism,
+                    g.nomi AS Guruh 
+                FROM talaba t 
+                JOIN guruh g ON t.guruh_id = g.id
+            """
+            shart = []
+            qiymat = []
+            if talaba is not None:
+                shart.append("t.ism ILIKE %s")
+                qiymat.append(f"%{talaba}%")
+            if guruh is not None:
+                shart.append("g.nomi ILIKE %s")
+                qiymat.append(f"%{guruh}%")
+            if shart:
+                sql += " WHERE " + " AND ".join(shart)
+
+            sql += " ORDER BY t.id;"
+
+            cur.execute(sql,tuple(qiymat))
+            return cur.fetchall()
     finally:
         conn.close()

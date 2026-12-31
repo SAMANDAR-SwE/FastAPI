@@ -3,9 +3,6 @@ from fastapi import FastAPI, HTTPException
 from schemas import TalabaCreate
 app = FastAPI()
 
-@app.get("/talabalar")
-def get_talabalar():
-    return talabalar_select()
 
 @app.get("/talaba/{talaba_id}")
 def get_talaba_id(talaba_id: int):
@@ -24,3 +21,7 @@ def create_talaba(talaba: TalabaCreate):
         talaba.guruh_id
     )
     return {"id": yangi_id, "xabar": "Talaba muvaffaqiyatli qo'shildi"}
+
+@app.get("/talabalar")
+def get_talabalar(talaba: str | None = None, guruh: str | None = None):
+    return talaba_filter(talaba=talaba, guruh=guruh)
