@@ -182,7 +182,8 @@ def talaba_insert(ism : str | None = None, yosh : int | None = None, shahar : st
             cur.execute("""
                     INSERT INTO 
                     talaba (ism, yosh, shahar, guruh_id) 
-                    VALUES(%s, %s, %s, %s) RETURNING id;"""
+                    VALUES(%s, %s, %s, %s) RETURNING id;
+                    """
                     , (ism,yosh,shahar,guruh_id))
             yangi_id = cur.fetchone()
             conn.commit()
