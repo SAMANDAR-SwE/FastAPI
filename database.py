@@ -3,6 +3,7 @@ import os
 
 import psycopg2
 from dotenv import load_dotenv
+from psycopg2._psycopg import cursor
 from psycopg2.extras import RealDictCursor
 
 
@@ -42,7 +43,7 @@ def talabalar_fan_id(talaba_id: int):
                         f.nomi, 
                         b.ball
                     FROM baho b 
-                        JOIN fan f ON b.fan_id = f.id 
+                        LEFT JOIN fan f ON b.fan_id = f.id
                     WHERE talaba_id = %s;"""
                         , (talaba_id,) )
             return {row['nomi']: row['ball'] for row in cur.fetchall()}
@@ -65,19 +66,6 @@ def talabalar_id(talaba_id: int):
         conn.close()
 
 
-def talaba_insert(ism,yosh,shahar,guruh_id):
-    conn = ulanish()
-    try:
-        with conn.cursor() as cur:
-            cur.execute("INSERT INTO "
-                        "talaba (ism, yosh,shahar, guruh_id) "
-                        "VALUES(%s,%s,%s,%s) RETURNING id;",
-                        (ism,yosh,shahar,guruh_id))
-            yangi_id = cur.fetchone()[0]
-            conn.commit()
-            return yangi_id
-    finally:
-        conn.close()
 
 
 def talaba_filter(talaba: str | None = None, guruh: str | None = None):
@@ -187,3 +175,21 @@ def baho_filter(ball: int | None = None, shart: str | None = None):
 
 
 
+def talaba_insert(ism : str | None = None, yosh : int | None = None, shahar : str | None = None, guruh_id : int | None = None):
+    conn = ulanish()
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+                    INSERT INTO 
+                    talaba (ism, yosh, shahar, guruh_id) 
+                    VALUES(%s, %s, %s, %s) RETURNING id;"""
+                    , (ism,yosh,shahar,guruh_id))
+            yangi_id = cur.fetchone()
+            conn.commit()
+            return yangi_id
+
+    except psycopg2.errors.ForeignKeyViolation:
+        return None
+
+    finally:
+        conn.close()
