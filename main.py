@@ -8,7 +8,7 @@ app = FastAPI()
 def get_talaba_id(talaba_id: int):
     talaba = talabalar_fan_id(talaba_id)
     data = talabalar_id(talaba_id)
-    if not talaba or not data:
+    if not data:
         raise HTTPException(status_code=404, detail="Talaba topilmadi")
     return {"ism": data, "fanlar": talaba}
 
@@ -20,6 +20,8 @@ def create_talaba(talaba: TalabaCreate):
         talaba.shahar,
         talaba.guruh_id
     )
+    if yangi_id is None:
+        raise HTTPException(status_code=400, detail="Bunday guruh yo'q")
     return {"id": yangi_id, "xabar": "Talaba muvaffaqiyatli qo'shildi"}
 
 @app.get("/talabalar")
@@ -37,12 +39,3 @@ def get_ball_filter(ball : int | None = None , shart : str | None = None):
 
 
 
-@app.post("/talaba", status_code=201)
-def create_talaba(talaba: TalabaCreate):
-    yangi_id = talaba_insert(
-        talaba.ism,
-        talaba.yosh,
-        talaba.shahar,
-        talaba.guruh_id
-    )
-    return {"id": yangi_id, "xabar": "Talaba muvaffaqiyatli qo'shildi"}
