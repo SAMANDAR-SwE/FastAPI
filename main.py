@@ -14,15 +14,17 @@ def get_talaba_id(talaba_id: int):
 
 @app.post("/talaba", status_code=201)
 def create_talaba(talaba: TalabaCreate):
-    yangi_id = talaba_insert(
-        talaba.ism,
-        talaba.yosh,
-        talaba.shahar,
-        talaba.guruh_id
-    )
-    if yangi_id is None:
-        raise HTTPException(status_code=400, detail="Bunday guruh yo'q")
-    return {"id": yangi_id, "xabar": "Talaba muvaffaqiyatli qo'shildi"}
+    try:
+        yangi_id = talaba_insert(
+            talaba.ism,
+            talaba.yosh,
+            talaba.shahar,
+            talaba.guruh_id
+        )
+        return {"id": yangi_id, "xabar": "Talaba muvaffaqiyatli qo'shildi"}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Xatolik: {str(e)}")
+
 
 @app.get("/talabalar")
 def get_talabalar(talaba: str | None = None, guruh: str | None = None):
@@ -30,8 +32,8 @@ def get_talabalar(talaba: str | None = None, guruh: str | None = None):
 
 
 @app.get("/fanlar")
-def get_fakultet_filte(faklutet: str | None = None):
-    return fakultet_filter(fakultet=faklutet)
+def get_fakultet_filte(fakultet: str | None = None):
+    return fakultet_filter(fakultet=fakultet)
 
 @app.get("/ball")
 def get_ball_filter(ball : int | None = None , shart : str | None = None):
