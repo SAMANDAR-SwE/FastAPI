@@ -12,6 +12,7 @@ Talabalar, fanlar, guruhlar va baholar bo‘yicha CRUD va filtr API.
 - PostgreSQL
 - psycopg2 (`RealDictCursor`)
 - Pydantic
+```
 
 ## Ishga tushirish
 
