@@ -1,85 +1,149 @@
-Mana `README.md` fayliga **to‘liq nusxalab tashlashga tayyor** matn (hech qanday ortiqcha gap yo‘q, faqat README ichidagi kod):
-
-```markdown
 # Talabalar API (FastAPI + PostgreSQL)
 
-Talabalar, fanlar, guruhlar va baholar bo‘yicha CRUD va filtr API.
+Universitet ma'lumotlari (talabalar, guruhlar, fanlar, baholar) bilan ishlaydigan oddiy API. Ma'lumotlarni o'qish, filtrlash va yangi talaba qo'shish mumkin.
 
 ## Texnologiyalar
 
 - Python 3.14
-- FastAPI
+- FastAPI va Uvicorn
 - PostgreSQL
 - psycopg2 (`RealDictCursor`)
 - Pydantic
+- python-dotenv
+
+## Baza tuzilishi
+
+Besh jadval: `fakultet`, `guruh`, `talaba`, `fan`, `baho`.
+
 ```
+fakultet  <-  guruh  <-  talaba  ->  baho  <-  fan
+```
+
+- har guruh bitta fakultetga tegishli
+- har talaba bitta guruhda o'qiydi
+- `baho` jadvali talaba va fanni bog'laydi (bitta talaba ko'p fandan baho oladi)
 
 ## Ishga tushirish
 
-1. Virtual muhitni yoqing:
+1. Repozitoriyni yuklab oling va papkaga kiring.
+
+2. Virtual muhit yarating va yoqing:
    ```bash
+   python -m venv venv
    source venv/bin/activate
    ```
 
-2. Kutubxonalarni o‘rnating:
+3. Kutubxonalarni o'rnating:
    ```bash
    pip install -r requirements.txt
    ```
 
-3. `.env` faylida quyidagilar bo‘lishi kerak:
+4. Bazani tayyorlang: PostgreSQL da `universitet` bazasini yarating va jadvallarni to'ldiring.
+
+5. `.env.example` faylini `.env` ga nusxalang va o'z qiymatlaringizni yozing:
    ```env
    DB_NAME=universitet
    DB_USER=postgres
-   DB_PASSWORD=...
+   DB_PASSWORD=parol_shu_yerda
    DB_HOST=localhost
    DB_PORT=5432
    ```
+   `.env` fayli `.gitignore` da turadi va repozitoriyga yuklanmaydi.
 
-4. Serverni ishga tushiring:
+6. Serverni ishga tushiring:
    ```bash
    uvicorn main:app --reload
    ```
 
-5. Hujjat (Swagger UI): `http://127.0.0.1:8000/docs`
+7. Hujjat (Swagger UI): http://127.0.0.1:8000/docs
 
 ## Endpointlar
 
-| Metod | Yo‘l | Tavsif | Parametrlar |
+| Metod | Yo'l | Tavsif | Parametrlar |
 |---|---|---|---|
-| GET | `/talabalar` | Talabalar ro‘yxati (filtr bilan) | `?talaba=`, `?guruh=` |
-| GET | `/talaba/{id}` | Bitta talaba va uning fanlari | `id` (path) |
-| POST | `/talaba` | Yangi talaba qo‘shish | JSON: `ism`, `yosh`, `shahar`, `guruh_id` |
-| GET | `/fanlar` | Fanlar ro‘yxati (fakultet bo‘yicha filtr) | `?fakultet=` |
-| GET | `/ball` | Baholar (filtr, max/min) | `?ball=`, `?shart=>= \| <= \| > \| < \| max \| min` |
+| GET | `/talabalar` | Talabalar ro'yxati (ism va guruh) | `talaba`, `guruh` (ixtiyoriy filtr) |
+| GET | `/talaba/{talaba_id}` | Bitta talaba va uning baholari | `talaba_id` (yo'lda) |
+| POST | `/talaba` | Yangi talaba qo'shish | JSON: `ism`, `yosh`, `shahar`, `guruh_id` |
+| GET | `/fanlar` | Fanlar ro'yxati | `fakultet` (ixtiyoriy filtr) |
+| GET | `/ball` | Baholar ro'yxati | `ball`, `shart` (ixtiyoriy) |
 
-## Status kodlar
+### `/ball` da `shart` qiymatlari
 
-- `200` — muvaffaqiyatli o‘qish
-- `201` — yangi talaba yaratildi
-- `400` — noto‘g‘ri so‘rov (masalan, mavjud bo‘lmagan `guruh_id`)
-- `404` — talaba topilmadi
-- `422` — Pydantic validatsiya xatosi (bo‘sh ism, yosh < 0 va h.k.)
+| Qiymat | Ma'nosi |
+|---|---|
+| `>=` | `ball` dan katta yoki teng |
+| `<=` | `ball` dan kichik yoki teng |
+| `>` | `ball` dan katta |
+| `<` | `ball` dan kichik |
+| `max` | eng yuqori baho (bitta qator) |
+| `min` | eng past baho (bitta qator) |
+| bo'sh | `ball` ga teng |
 
-## Foydali misollar
+## Status kodlari
 
+| Kod | Ma'nosi |
+|---|---|
+| `200` | muvaffaqiyatli o'qish |
+| `201` | yangi talaba yaratildi |
+| `400` | noto'g'ri so'rov (masalan, mavjud bo'lmagan `guruh_id`) |
+| `404` | talaba topilmadi |
+| `422` | ma'lumot tekshiruvidan o'tmadi (masalan, `yosh` matn) |
+
+## Misollar
+
+Barcha talabalar:
 ```bash
-# Filtr bilan talabalar
+curl "http://127.0.0.1:8000/talabalar"
+```
+
+Filtr bilan (ismida `Ali`, guruhi `INF` bilan boshlanadigan):
+```bash
 curl "http://127.0.0.1:8000/talabalar?talaba=Ali&guruh=INF"
+```
 
-# Bitta talaba
+Bitta talaba:
+```bash
 curl "http://127.0.0.1:8000/talaba/1"
+```
+Javob:
+```json
+{"ism": "Ali", "fanlar": {"Dasturlash": 90, "Matematika": 75, "Ingliz tili": 80}}
+```
 
-# Yangi talaba qo‘shish
+Yangi talaba qo'shish:
+```bash
 curl -X POST "http://127.0.0.1:8000/talaba" \
   -H "Content-Type: application/json" \
-  -d '{"ism":"Jasmina","yosh":20,"shahar":"Toshkent","guruh_id":1}'
+  -d '{"ism": "Jasmina", "yosh": 20, "shahar": "Toshkent", "guruh_id": 1}'
+```
+Javob:
+```json
+{"id": 13, "xabar": "Talaba muvaffaqiyatli qo'shildi"}
+```
 
-# Fanlar bo‘yicha fakultet filtri
+Fakultet bo'yicha fanlar:
+```bash
 curl "http://127.0.0.1:8000/fanlar?fakultet=Informatika"
+```
 
-# 80 va undan yuqori baholar
-curl "http://127.0.0.1:8000/ball?ball=80&shart=>="
-
-# Eng yuqori ball
+Eng yuqori baho:
+```bash
 curl "http://127.0.0.1:8000/ball?shart=max"
+```
+
+80 va undan yuqori baholar (`>=` belgisi URL da kodlanadi):
+```bash
+curl --get --data-urlencode "ball=80" --data-urlencode "shart=>=" "http://127.0.0.1:8000/ball"
+```
+
+## Loyiha tuzilishi
+
+```
+FastAPI/
+├── main.py            # endpointlar
+├── database.py        # baza bilan ishlaydigan funksiyalar
+├── schemas.py         # Pydantic modellari
+├── requirements.txt   # kutubxonalar ro'yxati
+├── .env.example       # .env uchun namuna (soxta qiymatlar)
+└── README.md
 ```
